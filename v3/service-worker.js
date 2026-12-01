@@ -1,4 +1,4 @@
-const CACHE_NAME = 'game-vault-v3-arcade-v9';
+const CACHE_NAME = 'game-vault-v3-arcade-v10';
 const APP_SHELL = [
   './',
   './index.html',
