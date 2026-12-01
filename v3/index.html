@@ -81,6 +81,7 @@
     <details class="status-menu">
       <summary>
         <span>Filters</span>
+        <span class="filter-count" id="filter-count" aria-live="polite"></span>
         <svg class="ui-icon" aria-hidden="true"><use href="v3/assets/ui-icons.svg#chevron"></use></svg>
       </summary>
       <div class="status-panel">
@@ -1008,6 +1009,13 @@ function renderCollection(){
   const unplayedGames = gfAll.filter(g=>!g.played);
   const playedPercent = gfAll.length > 0 ? Math.round(playedGames.length / gfAll.length * 100) : 0;
   document.getElementById('col-sub').textContent = `${filtered.length} of ${gfAll.length} games`;
+  const filterCount = document.getElementById('filter-count');
+  if(filterCount){
+    const narrowed = filtered.length !== gfAll.length;
+    filterCount.textContent = `${filtered.length} game${filtered.length===1?'':'s'}`;
+    filterCount.title = `${filtered.length} of ${gfAll.length} games shown`;
+    filterCount.classList.toggle('is-narrowed', narrowed);
+  }
   document.getElementById('col-stats').innerHTML = `
     <div class="stat-card stat-progress">
       <div class="stat-progress-head"><div><div class="stat-label">Collection played</div><div class="stat-num">${playedPercent}<span class="stat-suffix">%</span></div></div><span>${playedGames.length} of ${gfAll.length}</span></div>

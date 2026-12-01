@@ -3473,3 +3473,25 @@ pre {
 #tab-collection.not-connected #col-sub {
   display: none;
 }
+
+/* Live count of games shown by the current search, shelf, and filters. */
+.filter-count {
+  padding: 3px 8px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.filter-count:empty {
+  display: none;
+}
+
+.filter-count.is-narrowed {
+  border-color: var(--cyan);
+  background: rgba(34, 227, 242, .14);
+  color: var(--cyan);
+}
