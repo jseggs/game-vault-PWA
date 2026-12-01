@@ -3495,3 +3495,17 @@ pre {
   background: rgba(34, 227, 242, .14);
   color: var(--cyan);
 }
+
+/* Net spend and collection value share one tile so the scoreboard keeps its shape. */
+.stat-card.stat-money {
+  justify-content: center;
+  gap: 12px;
+}
+
+.stat-money .stat-num {
+  font-size: 22px;
+}
+
+.stat-money .stat-label {
+  margin-top: 2px;
+}

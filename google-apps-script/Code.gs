@@ -188,11 +188,21 @@ function doGet(e) {
     result.plays = readSheetRows_(ss.getSheetByName('Plays'), []);
     result.players = readSheetRows_(ss.getSheetByName('Players'), []);
     result.stats = role === 'owner' ? readSheetRows_(ss.getSheetByName('Stats'), []) : [];
-    if (role === 'owner') result.familyKey = props.getProperty('FAMILY_KEY');
+    if (role === 'owner') {
+      result.familyKey = props.getProperty('FAMILY_KEY');
+      result.collectionValue = readMetaCollectionValue_(ss);
+    }
     return jsonOutput_(result);
   }
 
   return jsonOutput_({status: 'ok'});
+}
+
+/** Collection value as displayed in cell A20 of the Meta tab, or '' when the tab is missing. Owner only. */
+function readMetaCollectionValue_(ss) {
+  var meta = ss.getSheetByName('Meta');
+  if (!meta) return '';
+  return String(meta.getRange('A20').getDisplayValue() || '').trim();
 }
 
 /** Rows as objects keyed by trimmed header, using the values as displayed in the sheet. Omitted columns are never read into the response. */

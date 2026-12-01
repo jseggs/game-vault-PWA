@@ -598,6 +598,12 @@ function passesGlobal(g) {
   return true;
 }
 
+// Whole-dollar display for a sheet value such as "$2,345.67" or "2345.67". Returns '' when it is not a number.
+function formatMoney(value){
+  const number=parseFloat(String(value||'').replace(/[$,\s]/g,''));
+  return Number.isFinite(number)?'$'+Math.round(number).toLocaleString('en-US'):'';
+}
+
 function updateInvestedCard() {
   const el = document.getElementById('stat-invested');
   if (!el) return;
@@ -1020,7 +1026,10 @@ function renderCollection(){
     <div class="stat-card"><div class="stat-num">${unplayedGames.length}</div><div class="stat-label">Unplayed</div></div>
     ${cfg.role==='family'
       ? `<div class="stat-card"><div class="stat-num">${plays.length}</div><div class="stat-label">Plays logged</div></div>`
-      : `<div class="stat-card stat-value"><div class="stat-num" id="stat-invested">${cfg.invested?'$'+cfg.invested:cfg.scriptUrl?'…':'n/a'}</div><div class="stat-label">Collection value</div></div>`}
+      : `<div class="stat-card stat-value stat-money">
+          <div class="stat-money-row"><div class="stat-num" id="stat-invested">${cfg.invested?'$'+cfg.invested:cfg.scriptUrl?'…':'n/a'}</div><div class="stat-label">Net $ spent</div></div>
+          <div class="stat-money-row"><div class="stat-num" id="stat-collection-value">${formatMoney(cfg.collectionValue)||(cfg.role?'—':cfg.scriptUrl?'…':'n/a')}</div><div class="stat-label">Collection value</div></div>
+        </div>`}
   `;
 
   const grid = document.getElementById('game-grid');
@@ -1675,6 +1684,7 @@ async function syncNow(readForm=true){
 
   const hasPlayers=applyPlayerRows(normalizeSheetRows(data.players));
   applyStatsRows(normalizeSheetRows(data.stats), hasPlayers);
+  cfg.collectionValue=cfg.role==='owner'?String(data.collectionValue||''):'';
   if(cfg.role!=='owner'){ cfg.invested=''; cfg.eKnowsInvested=''; cfg.totalSpent=''; }
   saveCfg();
   updateAccessUI();
@@ -1804,7 +1814,7 @@ function applyStatsRows(rows, hasPlayers){
 function readConnectionFields(){
   const scriptUrl=document.getElementById('cfg-script')?.value.trim()||'';
   const accessKey=document.getElementById('cfg-key')?.value.trim()||'';
-  if(scriptUrl!==cfg.scriptUrl||accessKey!==cfg.accessKey){ cfg.invested=''; cfg.role=''; cfg.familyKey=''; }
+  if(scriptUrl!==cfg.scriptUrl||accessKey!==cfg.accessKey){ cfg.invested=''; cfg.collectionValue=''; cfg.role=''; cfg.familyKey=''; }
   cfg.scriptUrl=scriptUrl;
   cfg.accessKey=accessKey;
   saveCfg();
@@ -1894,7 +1904,7 @@ function parseInviteLink(text){
 function connectWith(invite){
   cfg.scriptUrl=invite.url;
   cfg.accessKey=invite.key;
-  cfg.invested='';
+  cfg.invested=''; cfg.collectionValue='';
   cfg.role='';
   cfg.familyKey='';
   saveCfg();
